@@ -1,13 +1,112 @@
 import 'package:flutter/material.dart';
-
-//TODO - 1: Adicione uma tela em branco (Scaffold) e defina a cor de fundo para 'balck12, ou seja criativo e escolha sua própria cor'
-
-//TODO - 2: Crie uma appBar para o aplicativo, como título: 'Calculadora', cor de fundo: 'black, ou seja criativo e escolha sua própria cor'
-
-//TODO - 3: Crie um corpo para o app Utilizando o Widget Column. Dentro dessa coluna inclua um container que temporariamente servirá como nosso display. Altere a propriedade color desse container para: 'white', dê um espaçamento nas margens de: '15'. O width deve ser: '400' e o height: '120'. Exiba o texto 'visor' no centro do container, o tamanho da fonte deve ser: '50'.
-
-//TODO - 4: Crie um novo Container, que receberá um column, que por sua vez receberá vários rows, que por sua vez receberão vários raisedbuttons para criar os botões da nossa calculadora. A calculadora deve ficar com o visual similar ao da imagem apresentada em: https://drive.google.com/file/d/1fuKl3cdlr1J-PsLLmKtStvgeHiaeahO6/view?usp=sharing. Dicas: pesquisem no flutter.dev pelas classes/widgets: 'Expanded' e 'RaisedButton'; As cores podem ser diferentes para os botões, fica a seu critério, porém, a estrutura dos botões deve ser a mesma apresentada na imagem.
-
 void main() {
-  runApp(MaterialApp());
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  Widget criarBotao(String texto, Color corTexto) {
+    return Expanded(
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.black12,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        ),
+        onPressed: (){
+
+        },
+      child: Text(
+          texto,
+          style: TextStyle(
+            color: corTexto, 
+            fontSize: 25, 
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: Text('Calculadora', style: TextStyle(color: Colors.white70)),
+          backgroundColor: Colors.black12,
+        ),
+        backgroundColor: Colors.black12,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Container(
+                alignment: Alignment.center,
+                color: Colors.white,
+                width: 400,
+                height: 200,
+                margin: EdgeInsets.all(15),
+                child: Text(
+                  'Visor',
+                  style: TextStyle(fontSize: 50),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              Expanded(
+                child: Row(
+                  children: [
+                    criarBotao('C', Colors.deepOrangeAccent),
+                    criarBotao('DEL', Colors.deepOrangeAccent),
+                    criarBotao('%', Colors.deepOrangeAccent),
+                    criarBotao('/', Colors.deepOrangeAccent),
+                  ],
+                ),
+                ),
+
+                Expanded(
+                child: Row(
+                  children: [
+                    criarBotao('7', Colors.deepOrangeAccent),
+                    criarBotao('8', Colors.deepOrangeAccent),
+                    criarBotao('9', Colors.deepOrangeAccent),
+                    criarBotao('*', Colors.deepOrangeAccent),
+                  ],
+                ),
+                ),
+                Expanded(
+                child: Row(
+                  children: [
+                    criarBotao('4', Colors.deepOrangeAccent),
+                    criarBotao('5', Colors.deepOrangeAccent),
+                    criarBotao('6', Colors.deepOrangeAccent),
+                    criarBotao('+', Colors.deepOrangeAccent),
+                  ],
+                ),
+                ),
+                Expanded(
+                child: Row(
+                  children: [
+                    criarBotao('1', Colors.deepOrangeAccent),
+                    criarBotao('2', Colors.deepOrangeAccent),
+                    criarBotao('3', Colors.deepOrangeAccent),
+                    criarBotao('-', Colors.deepOrangeAccent),
+                  ],
+                ),
+                ),
+                Expanded(
+                child: Row(
+                  children: [
+                    criarBotao('0', Colors.deepOrangeAccent),
+                    criarBotao(',', Colors.deepOrangeAccent),
+                    criarBotao('=', Colors.deepOrangeAccent),
+                  ],
+                ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
