@@ -81,13 +81,7 @@ class _MyAppState extends State<MyApp> {
         case '×':
         case '+':
         case '-':
-          if (operador.isNotEmpty && valor.isNotEmpty && !foiCalculado) {
-            String resultadoSimples = calcular(valor1, operador, valor);
-            valor1 = resultadoSimples;
-            operador = texto;
-            conta = valor1 + operador;
-            valor = '0';
-          } else if (foiCalculado) {
+          if (foiCalculado) {
             valor1 = resultadoPrevio;
             operador = texto;
             conta = valor1 + operador;
@@ -96,6 +90,12 @@ class _MyAppState extends State<MyApp> {
           } else if (valor == '0' && operador.isNotEmpty) {
             operador = texto;
             conta = valor1 + operador;
+          } else if (operador.isNotEmpty) {
+            String resultadoSimples = calcular(valor1, operador, valor);
+            valor1 = resultadoSimples;
+            operador = texto;
+            conta = valor1 + operador;
+            valor = '0';
           } else {
             valor1 = valor;
             operador = texto;
@@ -111,16 +111,18 @@ class _MyAppState extends State<MyApp> {
           }
           break;
         case ',':
-          if (valor == '0' || valor == '') {
-            valor = '0,';
-            if (operador.isNotEmpty) {
-              conta = valor1 + operador + valor;
+          if (!valor.contains(',')) {
+            if (valor == '0' || valor == '') {
+              valor = '0,';
+              if (operador.isNotEmpty) {
+                conta = valor1 + operador + valor;
+              } else {
+                conta = valor;
+              }
             } else {
-              conta = valor;
+              valor += ',';
+              conta += ',';
             }
-          } else {
-            valor += ',';
-            conta += ',';
           }
           break;
         case 'C':
