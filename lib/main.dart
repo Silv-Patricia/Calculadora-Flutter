@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'calculos.dart';
 
 void main() {
   runApp(MyApp());
@@ -12,15 +13,65 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  String operador = '',
-      valor = '0',
-      valor1 = '',
-      conta = '0',
-      resultadoPrevio = '';
+  Calculos meusCalculos = Calculos();
 
+  String mensagemVisor = '0';
+  String resultadoPrevio = '';
   bool foiCalculado = false;
 
-  Widget criarBotao(String texto, Color corTexto) {
+  void resetar() {
+    setState(() {
+      mensagemVisor = '0';
+      resultadoPrevio = '';
+      foiCalculado = false;
+    });
+  }
+
+  void realizarCalculo() {
+    setState(() {
+      resultadoPrevio = mensagemVisor;
+      mensagemVisor = meusCalculos.realizarCalculo(mensagemVisor);
+      foiCalculado = true;
+    });
+  }
+
+  bool operadorDeConta(String textoTecla) {
+    return textoTecla == '+' ||
+        textoTecla == '-' ||
+        textoTecla == '×' ||
+        textoTecla == '÷' ||
+        textoTecla == '%';
+  }
+
+  void setarValor(String textoTecla) {
+    setState(() {
+      if (foiCalculado) {
+        if (operadorDeConta(textoTecla)) {
+          resultadoPrevio = mensagemVisor;
+          mensagemVisor += textoTecla;
+        } else {
+          mensagemVisor = textoTecla;
+        }
+        foiCalculado = false;
+      } else {
+        if (mensagemVisor == '0' && textoTecla == ',') {
+          mensagemVisor += textoTecla;
+        } else if (mensagemVisor == '0') {
+          mensagemVisor = textoTecla;
+        } else {
+          mensagemVisor += textoTecla;
+        }
+      }
+
+      String tentativaDeCalculo = meusCalculos.realizarCalculo(mensagemVisor);
+
+      if (tentativaDeCalculo != 'ERRO') {
+        resultadoPrevio = tentativaDeCalculo;
+      }
+    });
+  }
+
+  Widget criarBotao(String textoTecla, Color corTexto) {
     return Expanded(
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
@@ -29,10 +80,35 @@ class _MyAppState extends State<MyApp> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
         onPressed: () {
-          botao(texto);
+          if (textoTecla == '=') {
+            realizarCalculo();
+          } else if (textoTecla == 'C') {
+            resetar();
+          } else if (textoTecla == 'DEL') {
+            setState(() {
+              foiCalculado = false; 
+              if (mensagemVisor.length > 1) {
+                mensagemVisor = mensagemVisor.substring(
+                  0,
+                  mensagemVisor.length - 1,
+                );
+              } else {
+                mensagemVisor = '0';
+              }
+              String tentativaDeCalculo = meusCalculos.realizarCalculo(mensagemVisor);
+              if (tentativaDeCalculo != 'ERRO') {
+                resultadoPrevio = tentativaDeCalculo;
+              }
+              if (mensagemVisor == '0') {
+                resultadoPrevio = '';
+              }
+            });
+          } else {
+            setarValor(textoTecla);
+          }
         },
         child: Text(
-          texto,
+          textoTecla,
           style: TextStyle(
             color: corTexto,
             fontSize: 25,
@@ -41,177 +117,6 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
     );
-  }
-
-  void botao(String texto) {
-    setState(() {
-      switch (texto) {
-        case '0':
-        case '1':
-        case '2':
-        case '3':
-        case '4':
-        case '5':
-        case '6':
-        case '7':
-        case '8':
-        case '9':
-          if (foiCalculado) {
-            valor = texto;
-            conta = texto;
-            resultadoPrevio = '';
-            foiCalculado = false;
-          } else {
-            if (valor == '0') {
-              valor = texto;
-              conta = conta.substring(0, conta.length - 1) + operador + texto;
-            } else {
-              valor += texto;
-              conta += texto;
-            }
-          }
-
-          if (operador.isNotEmpty) {
-            resultadoPrevio = calcular(valor1, operador, valor);
-          } else {
-            resultadoPrevio = valor;
-          }
-          break;
-        case '÷':
-        case '×':
-        case '+':
-        case '-':
-          if (foiCalculado) {
-            valor1 = resultadoPrevio;
-            operador = texto;
-            conta = valor1 + operador;
-            valor = '0';
-            foiCalculado = false;
-          } else if (valor == '0' && operador.isNotEmpty) {
-            operador = texto;
-            conta = valor1 + operador;
-          } else if (operador.isNotEmpty) {
-            String resultadoSimples = calcular(valor1, operador, valor);
-            valor1 = resultadoSimples;
-            operador = texto;
-            conta = valor1 + operador;
-            valor = '0';
-          } else {
-            valor1 = valor;
-            operador = texto;
-            conta = valor1 + operador;
-            valor = '0';
-          }
-          break;
-        case '=':
-          if (operador.isNotEmpty) {
-            resultadoPrevio = calcular(valor1, operador, valor);
-            foiCalculado = true;
-            valor = resultadoPrevio;
-          }
-          break;
-        case ',':
-          if (!valor.contains(',')) {
-            if (valor == '0' || valor == '') {
-              valor = '0,';
-              if (operador.isNotEmpty) {
-                conta = valor1 + operador + valor;
-              } else {
-                conta = valor;
-              }
-            } else {
-              valor += ',';
-              conta += ',';
-            }
-          }
-          break;
-        case 'C':
-          valor = '0';
-          conta = '0';
-          operador = '';
-          resultadoPrevio = '';
-          foiCalculado = false;
-          break;
-
-        case 'DEL':
-          if (valor.length > 1) {
-            valor = valor.substring(0, valor.length - 1);
-            conta = conta.substring(0, conta.length - 1);
-          } else if (valor != '0') {
-            valor = '0';
-            conta = conta.substring(0, conta.length - 1);
-          } else if (operador.isNotEmpty) {
-            conta = conta.substring(0, conta.length - 1);
-            operador = '';
-            valor = valor1;
-          }
-
-          if (operador.isNotEmpty) {
-            resultadoPrevio = calcular(valor1, operador, valor);
-          } else {
-            resultadoPrevio = (valor == '0' && conta == '0') ? '' : valor;
-          }
-
-          if (conta.isEmpty) conta = '0';
-          if (valor.isEmpty) valor = '0';
-
-          break;
-        case '%':
-          double valorAtual =
-              double.tryParse(valor.replaceAll(',', '.')) ?? 0.0;
-          double resultadoPorcentagem = valorAtual / 100;
-
-          valor = resultadoPorcentagem.toString().replaceAll('.', ',');
-          if (operador.isNotEmpty) {
-            conta = valor1 + operador + valor;
-            resultadoPrevio = calcular(valor1, operador, valor);
-          } else {
-            conta = valor;
-            resultadoPrevio = valor;
-          }
-          break;
-        default:
-          valor = 'ERRO';
-          break;
-      }
-    });
-  }
-
-  String calcular(String valor1, String operador, String valor2) {
-    String n1 = valor1.replaceAll(',', '.');
-    String n2 = valor2.replaceAll(',', '.');
-
-    double num1 = double.tryParse(n1) ?? 0.0;
-    double num2 = double.tryParse(n2) ?? 0.0;
-
-    double resul = 0.0;
-    switch (operador) {
-      case '+':
-        resul = num1 + num2;
-        break;
-      case '-':
-        resul = num1 - num2;
-        break;
-      case '÷':
-        if (num1 == 0.0 || num2 == 0.0) {
-          return 'ERRO';
-        } else {
-          resul = num1 / num2;
-        }
-        break;
-      case '×':
-        resul = num1 * num2;
-        break;
-      case '%':
-        resul = (num1 * num2) / 100;
-        break;
-    }
-
-    String resultadoFinal = resul.toString();
-    if (resultadoFinal.endsWith('.0')) {
-      resultadoFinal = resultadoFinal.substring(0, resultadoFinal.length - 2);
-    }
-    return resultadoFinal.replaceAll('.', ',');
   }
 
   @override
@@ -234,7 +139,7 @@ class _MyAppState extends State<MyApp> {
                 height: foiCalculado == false ? 200 : 50,
                 margin: EdgeInsets.all(15),
                 child: Text(
-                  conta,
+                  foiCalculado == false ? mensagemVisor : resultadoPrevio,
                   style:
                       foiCalculado == false
                           ? TextStyle(fontSize: 50, color: Colors.white)
@@ -251,7 +156,7 @@ class _MyAppState extends State<MyApp> {
                 height: foiCalculado == false ? 50 : 200,
                 margin: EdgeInsets.all(15),
                 child: Text(
-                  valor == '0' ? '0' : '= $resultadoPrevio',
+                  foiCalculado == false ? resultadoPrevio : mensagemVisor,
                   style:
                       foiCalculado == false
                           ? TextStyle(fontSize: 25, color: Colors.white70)
